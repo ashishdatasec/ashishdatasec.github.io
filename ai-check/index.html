@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Readiness Check – 5 minutes</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a2230;--mute:#5b6577;--line:#e3e7ee;--accent:#1f5eff;--good:#14804a;--mid:#b26a00;--bad:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:26px;line-height:1.2;margin:8px 0 6px}
+  .sub{color:var(--mute);margin:0 0 16px}
+  .clock{background:#fff4e5;border:1px solid #ffd9a3;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px}
+  .clock b{font-size:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  .area{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .q{font-weight:600;margin:4px 0 10px}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opts label{flex:1 1 90px;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;cursor:pointer;background:#fafbfd;font-size:15px}
+  .opts input{display:none}
+  .opts label.on{border-color:var(--accent);background:#eaf0ff;font-weight:600}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+  button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+  .score{font-size:56px;font-weight:700;line-height:1}
+  .band{font-weight:600;margin:4px 0 0}
+  .gap{border-left:4px solid var(--bad);padding:8px 12px;margin:10px 0;background:#fff7f6;border-radius:0 8px 8px 0}
+  .gap.m{border-color:var(--mid);background:#fffaf0}
+  .gap h4{margin:0 0 2px;font-size:15px}
+  .gap p{margin:0;color:var(--mute);font-size:14px}
+  .note{font-size:13px;color:var(--mute);margin-top:18px}
+  .hide{display:none}
+  a{color:var(--accent)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="area">AI use in your business</div>
+  <h1>Is your business ready for AI use?</h1>
+  <p class="sub">14 quick questions. About 5 minutes. You get a score and your top gaps. Your staff may already be using AI tools with company or customer data.</p>
+  <div class="clock">If AI tools handle personal data, India's DPDP law applies to that use. Full DPDP compliance is due <b>13 May 2027</b>. Days left: <b id="days">–</b></div>
+
+  <div id="quiz">
+    <div class="bar"><i id="prog"></i></div>
+    <div id="qs"></div>
+    <button id="go" disabled>See my result</button>
+    <p class="note" id="left"></p>
+  </div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="score" id="pct">0%</div>
+      <div class="band" id="band"></div>
+    </div>
+    <h3>Your top gaps to fix first</h3>
+    <div id="gaps"></div>
+    <div class="card">
+      <b>Want a free 30-minute review of these gaps?</b>
+      <p style="margin:6px 0 0;color:var(--mute)">Ashish Kumar Jha (AI governance, ISO 42001 Lead Implementer, DPDP Lead Implementer, ISO 27001 Lead Auditor) will walk through your result and tell you what to do first.</p>
+      <div class="row">
+        <a id="wa" href="https://wa.me/919013044221" target="_blank" rel="noopener"><button type="button">Send my result on WhatsApp</button></a>
+        <a href="https://www.linkedin.com/in/infosecashish" target="_blank" rel="noopener"><button class="alt" type="button">Message on LinkedIn</button></a>
+        <button class="alt" id="copy" type="button">Copy my result</button>
+        <button class="alt" id="again" type="button">Start again</button>
+      </div>
+      <p class="note">WhatsApp: +91 90130 44221</p>
+      <p class="note" id="copied"></p>
+    </div>
+  </div>
+
+  <p class="note">This is a self-check to help you plan. It is not legal advice and not an audit. Your answers stay in your browser.</p>
+</div>
+
+<script>
+const Q=[
+ ["Know your AI","We know which AI tools our staff use for work, including free tools they signed up for themselves.","Run a quick staff survey and check browser and expense records. Make one list of every AI tool in use."],
+ ["Know your AI","Each AI tool on that list has a named owner and a clear business use.","Give every tool an owner. Remove tools nobody owns or needs."],
+ ["Rules","We have a written AI usage policy that staff have read and accepted.","Write a 1 to 2 page AI usage policy in plain language: allowed tools, allowed uses, banned uses. Get staff to acknowledge it."],
+ ["Rules","Staff know what data they must never type into an AI tool (customer data, passwords, contracts, source code).","Publish a short 'never paste' list. Put it where staff work, not only in a policy file."],
+ ["Data","We know whether personal data or customer data goes into AI tools, and where that data is stored.","Trace what data goes into each tool. Check where the tool stores it and whether it trains on your inputs."],
+ ["Data","Where AI handles personal data, people are told and consent or another valid basis is in place (DPDP).","Update your privacy notice to cover AI use. Check the legal basis for each use of personal data with AI."],
+ ["Vendors","We have checked the security and privacy terms of our AI tools and vendors before using them.","Create a simple vendor check: where data is stored, whether inputs are used for training, security proof, contract terms."],
+ ["Vendors","Our contracts with AI tool providers include data protection and confidentiality terms.","Review contracts for data use, confidentiality and breach duties. Move staff off consumer plans where terms are weak."],
+ ["Quality","A human checks AI output before it reaches a customer, a decision or a legal document.","Set a review rule: no AI output goes to a customer or into a decision without a named person checking it."],
+ ["Quality","We have thought about the main risks of each important AI use (wrong answers, bias, data leak, copyright).","Do a one-page risk note per important AI use: what can go wrong, how likely, what control reduces it."],
+ ["Ownership","One named person owns AI risk and rules in our business, and leadership knows about it.","Name an owner with time and authority. Brief leadership on AI risks and the plan."],
+ ["Ownership","Our staff have had training on safe AI use, and we keep proof of it.","Run a 30-minute staff session on safe AI use. Keep attendance and a short quiz as proof."],
+ ["When things go wrong","We know what to do if someone pastes sensitive data into an AI tool or AI gives a harmful answer.","Add AI cases to your incident plan: who is told, how fast, what is checked, what is recorded."],
+ ["Proof","If a client or auditor asked tomorrow for proof of how we control AI use, we could show it within 24 hours.","Keep the AI tool list, policy, training proof and vendor checks in one folder, so proof is ready on request."]
+];
+const OPT=[["Yes",2],["Partly",1],["No",0]];
+const ans=Array(Q.length).fill(null);
+const qs=document.getElementById('qs');
+Q.forEach((q,i)=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="area">'+q[0]+' · '+(i+1)+'/'+Q.length+'</div><div class="q">'+q[1]+'</div><div class="opts">'+
+   OPT.map((o,j)=>'<label data-i="'+i+'" data-j="'+j+'"><input type="radio" name="q'+i+'">'+o[0]+'</label>').join('')+'</div>';
+  qs.appendChild(d);
+});
+qs.addEventListener('click',e=>{
+  const l=e.target.closest('label');if(!l)return;
+  e.preventDefault();
+  const i=+l.dataset.i,j=+l.dataset.j;ans[i]=OPT[j][1];
+  l.parentNode.querySelectorAll('label').forEach(x=>x.classList.remove('on'));l.classList.add('on');
+  update();
+});
+function update(){
+  const n=ans.filter(a=>a!==null).length;
+  document.getElementById('prog').style.width=(n/Q.length*100)+'%';
+  document.getElementById('go').disabled=n<Q.length;
+  document.getElementById('left').textContent=n<Q.length?(Q.length-n)+' question(s) left':'';
+}
+let summary='';
+document.getElementById('go').onclick=()=>{
+  const total=ans.reduce((a,b)=>a+b,0),pct=Math.round(total/(Q.length*2)*100);
+  document.getElementById('pct').textContent=pct+'%';
+  let b,c;
+  if(pct<40){b='Not ready yet. Your AI use is mostly uncontrolled. Start now.';c='var(--bad)';}
+  else if(pct<75){b='Partly ready. Close the gaps below before they become a problem.';c='var(--mid)';}
+  else{b='Well placed. Tighten the last gaps and keep proof.';c='var(--good)';}
+  const bd=document.getElementById('band');bd.textContent=b;bd.style.color=c;
+  const gaps=Q.map((q,i)=>({q,i,s:ans[i]})).filter(x=>x.s<2).sort((a,b)=>a.s-b.s||a.i-b.i).slice(0,5);
+  const g=document.getElementById('gaps');
+  g.innerHTML=gaps.length?gaps.map(x=>'<div class="gap'+(x.s===1?' m':'')+'"><h4>'+x.q[0]+(x.s===1?' (partly done)':' (missing)')+'</h4><p>'+x.q[2]+'</p></div>').join(''):'<div class="card">No major gaps found. Keep records and review every 6 months.</div>';
+  summary='AI readiness score: '+pct+'%. Top gaps: '+(gaps.map(x=>x.q[0]).join(', ')||'none')+'.';
+  document.getElementById('wa').href='https://wa.me/919013044221?text='+encodeURIComponent('Hi Ashish, I did the AI readiness check. '+summary+' I would like a free 30-minute review.');
+  document.getElementById('quiz').classList.add('hide');
+  document.getElementById('result').classList.remove('hide');
+  window.scrollTo(0,0);
+};
+document.getElementById('copy').onclick=async()=>{
+  const m=document.getElementById('copied');
+  try{await navigator.clipboard.writeText(summary);m.textContent='Copied.';}catch(e){m.textContent=summary;}
+};
+document.getElementById('again').onclick=()=>{
+  ans.fill(null);document.querySelectorAll('.opts label').forEach(x=>x.classList.remove('on'));
+  document.getElementById('result').classList.add('hide');document.getElementById('quiz').classList.remove('hide');update();window.scrollTo(0,0);
+};
+const left=Math.ceil((new Date('2027-05-13T00:00:00+05:30')-new Date())/86400000);
+document.getElementById('days').textContent=left>0?left:0;
+update();
+</script>
+</body>
+</html>
